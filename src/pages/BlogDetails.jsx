@@ -111,7 +111,7 @@ export default function BlogDetails() {
 
   return (
     <div className="min-h-screen bg-white px-4 pb-10 sm:px-6 lg:px-8 lg:pt-40 pt-30">
-      <div className="mx-auto max-w-max-width">
+      <div className="mx-auto max-w-5xl">
 
         <div className="mb-6">
           <button
@@ -126,7 +126,7 @@ export default function BlogDetails() {
           </button>
         </div>
 
-        <div className="relative w-full overflow-hidden rounded-2xl aspect-16/7 bg-gray-100">
+        <div className="relative w-full max-w-5xl mx-auto overflow-hidden rounded-2xl aspect-16/7 bg-gray-100">
           <div
             className="flex h-full w-full transition-transform duration-700 ease-out"
             style={{ transform: `translateX(-${currentIndex * 100}%)` }}

@@ -34,8 +34,17 @@ export default function ProductDetails() {
   const [error, setError] = useState(null)
 
   // Gallery images preparation
+  const getImageUrl = (url) => {
+    if (!url) return ProductImage;
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}v=${new Date(product?.updated_at || Date.now()).getTime()}`;
+  };
+
   const productGallery = product?.images?.length > 0
-    ? product.images.map((img) => img.url || ProductImage)
+    ? product.images.map((img) => {
+      const url = typeof img === 'string' ? img : img?.image_path;
+      return getImageUrl(url);
+    })
     : [ProductImage, ProductImage, ProductImage]
 
   // Safe reference for the main preview image
@@ -323,9 +332,13 @@ export default function ProductDetails() {
             </div>
 
             <div className="flex items-baseline gap-2 py-6">
-              <span className="text-3xl font-bold text-[#262626]">€{effectivePrice.toFixed(2)}</span>
-              {hasDiscount && (
-                <span className="text-lg text-[#5D5D5D] line-through">€{product.price.toFixed(2)}</span>
+              {effectivePrice > 0 && (
+                <>
+                  <span className="text-3xl font-bold text-[#262626]">€{effectivePrice.toFixed(2)}</span>
+                  {hasDiscount && (
+                    <span className="text-lg text-[#5D5D5D] line-through">€{product.price.toFixed(2)}</span>
+                  )}
+                </>
               )}
             </div>
 
@@ -382,34 +395,38 @@ export default function ProductDetails() {
               </div>
             </div>
 
-            {/* Subtotal */}
-            <div className="py-4 border-t border-slate-100">
-              <div className="flex justify-between text-sm text-slate-600 items-center">
-                <span className="text-[#737373] text-lg font-medium">Subtotal</span>
-                <span className="text-3xl font-medium text-[#262626]">€{subtotal}</span>
-              </div>
-            </div>
+            {effectivePrice > 0 && (
+              <>
+                {/* Subtotal */}
+                <div className="py-4 border-t border-slate-100">
+                  <div className="flex justify-between text-sm text-slate-600 items-center">
+                    <span className="text-[#737373] text-lg font-medium">Subtotal</span>
+                    <span className="text-3xl font-medium text-[#262626]">€{subtotal}</span>
+                  </div>
+                </div>
 
-            {/* CTAs */}
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={handleBuyNow}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-3xl transition-all duration-200 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-              >
-                <ShoppingCart size={20} />
-                Buy Now
-              </button>
-              <button
-                onClick={handleAddToCart}
-                className={`w-full border-2 font-bold py-3 rounded-3xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${addedToCart
-                  ? 'border-green-500 bg-green-50 text-green-700'
-                  : 'border-slate-300 hover:border-slate-900 text-slate-900 hover:bg-slate-50'
-                  }`}
-              >
-                {addedToCart ? <CheckCircle size={20} /> : <ShoppingCart size={20} />}
-                {addedToCart ? 'Added to Cart!' : 'Add to Cart'}
-              </button>
-            </div>
+                {/* CTAs */}
+                <div className="space-y-3 pt-2">
+                  <button
+                    onClick={handleBuyNow}
+                    className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-3xl transition-all duration-200 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  >
+                    <ShoppingCart size={20} />
+                    Buy Now
+                  </button>
+                  <button
+                    onClick={handleAddToCart}
+                    className={`w-full border-2 font-bold py-3 rounded-3xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${addedToCart
+                      ? 'border-green-500 bg-green-50 text-green-700'
+                      : 'border-slate-300 hover:border-slate-900 text-slate-900 hover:bg-slate-50'
+                      }`}
+                  >
+                    {addedToCart ? <CheckCircle size={20} /> : <ShoppingCart size={20} />}
+                    {addedToCart ? 'Added to Cart!' : 'Add to Cart'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

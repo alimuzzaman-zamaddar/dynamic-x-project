@@ -348,6 +348,40 @@ const Navbar = () => {
 
         {/* Desktop Authentication Buttons & User Profile Menu */}
         <div className="hidden 2xl:flex items-center gap-4">
+          <div className="relative group flex items-center">
+            <button className="text-white text-sm font-medium hover:text-blue-400 transition cursor-pointer flex items-center gap-1 uppercase">
+              {document.cookie.includes('googtrans=/it/en') ? 'EN' : 'IT'} ▼
+            </button>
+            <div className="absolute top-full right-0 mt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+              <div className="min-w-24 rounded-xl bg-black/90 backdrop-blur-md border border-white/10 shadow-2xl py-2 flex flex-col">
+                <button
+                  onClick={() => {
+                    document.cookie = "googtrans=/it/it; path=/";
+                    document.cookie = "googtrans=/it/it; domain=" + window.location.hostname + "; path=/";
+                    const select = document.querySelector('.goog-te-combo');
+                    if (select) { select.value = 'it'; select.dispatchEvent(new Event('change')); }
+                    else { window.location.reload(); }
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm text-white hover:text-blue-500 hover:bg-white/5 cursor-pointer transition"
+                >
+                  Italiano
+                </button>
+                <button
+                  onClick={() => {
+                    document.cookie = "googtrans=/it/en; path=/";
+                    document.cookie = "googtrans=/it/en; domain=" + window.location.hostname + "; path=/";
+                    const select = document.querySelector('.goog-te-combo');
+                    if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
+                    else { window.location.reload(); }
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm text-white hover:text-blue-500 hover:bg-white/5 cursor-pointer transition"
+                >
+                  English
+                </button>
+              </div>
+            </div>
+          </div>
+
           <Link
             to="/dashboard/cart"
             className="relative p-2 text-white hover:text-blue-400 transition-colors cursor-pointer"

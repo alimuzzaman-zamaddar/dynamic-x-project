@@ -416,7 +416,7 @@ export default function UploadForm() {
           if (geom) {
             const tempGeom = geom.index ? geom.toNonIndexed() : geom;
             const positions = tempGeom.attributes.position.array;
-            
+
             totalVolume += computeVolume(positions);
             totalArea += computeArea(positions);
             totalTris += positions.length / 9;
@@ -774,7 +774,7 @@ export default function UploadForm() {
                                           type="button"
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            setMaterial(option); 
+                                            setMaterial(option);
                                             applyColor(c.code, c.id);
                                           }}
                                           className="h-8 w-8 rounded-full border transition-all duration-150 relative flex items-center justify-center focus:outline-none cursor-pointer"
@@ -809,7 +809,7 @@ export default function UploadForm() {
                                             <button
                                               type="button"
                                               onClick={() => {
-                                                setMaterial(option); 
+                                                setMaterial(option);
                                                 setSelectedProcessing(isProcSelected ? '' : p.title);
                                               }}
                                               className={`px-5 py-2.5 rounded-full text-sm font-medium transition shadow-sm cursor-pointer ${isProcSelected
@@ -891,7 +891,7 @@ export default function UploadForm() {
                                             <button
                                               type="button"
                                               onClick={() => {
-                                                setMaterial(item.name); 
+                                                setMaterial(item.name);
                                                 setSelectedProcessing(isProcSelected ? '' : proc.t);
                                               }}
                                               className={`px-5 py-2.5 rounded-full text-sm font-medium transition shadow-sm cursor-pointer ${isProcSelected ? 'bg-[#101828] text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -960,11 +960,11 @@ export default function UploadForm() {
 
                           {apiPriceData && (
                             <div className="rounded-2xl p-5 animate-fadeIn bg-[#E7E7E7]">
-                              <div className="flex flex-col justify-between pt-1">
+                              {/* <div className="flex flex-col justify-between pt-1">
                                 <span className="text-sm text-[#6A7282] font-bold uppercase tracking-wider">Estimated Price</span>
 
-                              </div>
-                              <div className="mt-3 space-y-1.5 text-xs text-gray-700 bg-white/50 rounded-xl p-3 border border-gray-200/50">
+                              </div> */}
+                              {/* <div className="mt-3 space-y-1.5 text-xs text-gray-700 bg-white/50 rounded-xl p-3 border border-gray-200/50">
                                 {apiPriceData.material_cost > 0 && <div className="flex justify-between"><span>Material Cost:</span><span className="font-medium">€{Number(apiPriceData.material_cost).toFixed(2)}</span></div>}
                                 {apiPriceData.labor_cost > 0 && <div className="flex justify-between"><span>Labor Cost:</span><span className="font-medium">€{Number(apiPriceData.labor_cost).toFixed(2)}</span></div>}
                                 {apiPriceData.packaging_cost > 0 && <div className="flex justify-between"><span>Packaging Cost:</span><span className="font-medium">€{Number(apiPriceData.packaging_cost).toFixed(2)}</span></div>}
@@ -978,7 +978,7 @@ export default function UploadForm() {
                                 {apiPriceData.marketing_cost > 0 && <div className="flex justify-between"><span>Marketing:</span><span className="font-medium">€{Number(apiPriceData.marketing_cost).toFixed(2)}</span></div>}
                                 {apiPriceData.manufacturing_margin_cost > 0 && <div className="flex justify-between"><span>Manufacturing Margin:</span><span className="font-medium">€{Number(apiPriceData.manufacturing_margin_cost).toFixed(2)}</span></div>}
                                 {apiPriceData.tax_cost > 0 && <div className="flex justify-between"><span>Tax:</span><span className="font-medium">€{Number(apiPriceData.tax_cost).toFixed(2)}</span></div>}
-                              </div>
+                              </div> */}
                               <div className="flex justify-between">
 
                                 <span className="text-xl font-black text-black py-1 flex justify-end">Total                                </span>

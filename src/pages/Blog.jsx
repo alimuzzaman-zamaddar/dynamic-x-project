@@ -206,17 +206,13 @@ export default function Blog() {
         {!loading && !error && filteredPosts.length > 0 && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-6 lg:grid-cols-6">
             {filteredPosts.map((post, index) => {
-              const featured = index % 5 < 2;
               const excerpt = stripHtml(post.description);
               const keywords = post.keywords ?? [];
 
               return (
                 <article
                   key={post.id}
-                  className={`flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 transition hover:shadow-sm ${featured
-                    ? 'col-span-1 md:col-span-3 lg:col-span-3'
-                    : 'col-span-1 md:col-span-2 lg:col-span-2'
-                    }`}
+                  className="flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 transition hover:shadow-sm col-span-1 md:col-span-2 lg:col-span-2"
                 >
                   <div>
                     <div className="relative aspect-16/8 w-full overflow-hidden rounded-xl bg-linear-to-br from-amber-700 via-orange-600 to-amber-950">

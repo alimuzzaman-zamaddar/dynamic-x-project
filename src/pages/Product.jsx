@@ -510,28 +510,34 @@ export default function ProductPage() {
                         </h4>
 
                         <div className="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                          <span className="text-lg sm:text-2xl font-bold text-[#262626]">€{effectivePrice.toFixed(2)}</span>
-                          {hasDiscount && (
-                            <span className="text-xs sm:text-sm text-[#5D5D5D] line-through">€{product.price.toFixed(2)}</span>
+                          {effectivePrice > 0 && (
+                            <>
+                              <span className="text-lg sm:text-2xl font-bold text-[#262626]">€{effectivePrice.toFixed(2)}</span>
+                              {hasDiscount && (
+                                <span className="text-xs sm:text-sm text-[#5D5D5D] line-through">€{product.price.toFixed(2)}</span>
+                              )}
+                            </>
                           )}
                         </div>
                       </Link>
 
                       <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-slate-50 gap-2">
                         {renderColorDots(product.color)}
-                        <button
-                          type="button"
-                          onClick={(e) => handleAddToCart(e, product)}
-                          className={`flex items-center cursor-pointer gap-1 text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg transition-all duration-200 active:scale-95 shrink-0 ${
-                            isAdded
-                              ? 'bg-green-100 text-green-700 border border-green-200'
-                              : 'bg-[#E5E7EB] hover:bg-slate-900 hover:text-white text-[#101828]'
-                          }`}
-                        >
-                          <FiShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                          <span className="hidden xs:inline sm:inline">{isAdded ? 'Added!' : 'Add to cart'}</span>
-                          <span className="xs:hidden sm:hidden">{isAdded ? '✓' : '+'}</span>
-                        </button>
+                        {effectivePrice > 0 && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleAddToCart(e, product)}
+                            className={`flex items-center cursor-pointer gap-1 text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg transition-all duration-200 active:scale-95 shrink-0 ${
+                              isAdded
+                                ? 'bg-green-100 text-green-700 border border-green-200'
+                                : 'bg-[#E5E7EB] hover:bg-slate-900 hover:text-white text-[#101828]'
+                            }`}
+                          >
+                            <FiShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                            <span className="hidden xs:inline sm:inline">{isAdded ? 'Added!' : 'Add to cart'}</span>
+                            <span className="xs:hidden sm:hidden">{isAdded ? '✓' : '+'}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

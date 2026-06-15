@@ -1,10 +1,9 @@
-import { db } from "../../firebase";
-import emailjs from "@emailjs/browser";
 import React, { useState } from "react";
 import Container from "../../shared/Container";
 import { FileUpload } from "../SvgContainer/SvgContainer";
 import CustomDropdown from "../CustomComponents/CustomDropDown";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 const Contact = ({
   title = "CONTATTACI PER IL TUO PROGETTO.",
@@ -28,34 +27,34 @@ const Contact = ({
   const [loading, setLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Helper to show red border
-  const getErrorClass = (value) => {
-    return isSubmitted && !value ? "border-red-500" : "border-gray-300";
-  };
+  const getErrorClass = (value) =>
+    isSubmitted && !value ? "border-red-500" : "border-gray-300";
 
-  // Helper to show "Field is required" text
   const ErrorText = ({ value }) => {
     if (isSubmitted && !value) {
-      return <span className="text-red-500 text-[10px] absolute -bottom-5 left-0 italic font-medium">Campo obbligatorio</span>;
+      return (
+        <span className="text-red-500 text-[10px] absolute -bottom-5 left-0 italic font-medium">
+          Campo obbligatorio
+        </span>
+      );
     }
     return null;
   };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    setFormData({ ...formData, [name]: type === "checkbox" ? checked : value });
   };
+
+  const MAX_FILE_SIZE = 200 * 1024 * 1024;
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file && file.size > 10 * 1024 * 1024) {
-      alert("File size must be under 10MB");
+    if (file && file.size > MAX_FILE_SIZE) {
+      alert("File size must be under 200MB");
       return;
     }
-    setFormData({ ...formData, file });
+    setFormData((prev) => ({ ...prev, file }));
   };
 
   const handleSubmit = async (e) => {
@@ -76,45 +75,43 @@ const Contact = ({
     setStatus("");
 
     try {
-      let fileURL = "No file uploaded";
-      let fileName = "No file";
+      const payload = new FormData();
+
+      // Match all API field names from the spec
+      payload.append("name", formData.name);
+      payload.append("sername", formData.name);          // API has "sername" (likely alias)
+      payload.append("surname", formData.surname);
+      payload.append("email", formData.email);
+      payload.append("subject", formData.subject);
+      payload.append("dial_code", formData.countryCode);
+      payload.append("countryCode", formData.countryCode);
+      payload.append("country_code", formData.countryCode);
+      payload.append("phone", formData.phone);
+      payload.append("service", formData.service);
+      payload.append("catetogy", formData.service);      // API typo field
+      payload.append("category", formData.service);
+      payload.append("service_category", formData.service);
+      payload.append("message", formData.message);
+      payload.append("privacy_consent", formData.privacyAccepted ? "Accepted" : "Declined");
+      payload.append("marketing_consent", formData.marketingAccepted ? "Accepted" : "Declined");
 
       if (formData.file) {
-        fileName = formData.file.name;
-        const cloudinaryData = new FormData();
-        cloudinaryData.append("file", formData.file);
-        cloudinaryData.append("upload_preset", "stefano_uploads");
-        cloudinaryData.append("cloud_name", "dyuqrepwj");
-
-        const cloudinaryRes = await fetch(
-          "https://api.cloudinary.com/v1_1/dyuqrepwj/auto/upload",
-          { method: "POST", body: cloudinaryData }
-        );
-
-        const cloudinaryJson = await cloudinaryRes.json();
-        fileURL = cloudinaryJson.secure_url;
+        payload.append("file", formData.file);
       }
 
-      await addDoc(collection(db, "contacts"), {
-        ...formData,
-        fileURL,
-        fileName,
-        createdAt: serverTimestamp(),
-      });
-
-      await emailjs.send(
-        "service_madniod",
-        "template_9q8zhbi",
+      const res = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/contact/store`,
         {
-          ...formData,
-          from_name: formData.name,
-          from_email: formData.email,
-          file_name: fileURL,
-          privacy_consent: formData.privacyAccepted ? "Accepted" : "Declined",
-          marketing_consent: formData.marketingAccepted ? "Accepted" : "Declined",
-        },
-        "XrpBmbTJztTtJrP2f"
+          method: "POST",
+          body: payload,
+          // No Content-Type header — browser sets it automatically with boundary for FormData
+        }
       );
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || `Server error: ${res.status}`);
+      }
 
       setStatus("Message sent successfully!");
       setIsSubmitted(false);
@@ -125,7 +122,7 @@ const Contact = ({
       });
     } catch (error) {
       console.error(error);
-      setStatus("Something went wrong. Please try again.");
+      setStatus(error.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -175,22 +172,37 @@ const Contact = ({
                 </div>
               </div>
 
-              {/* Row 3 */}
+              {/* Row 3 - Phone */}
               <div className="flex sm:flex-row flex-col w-full gap-x-6 items-center">
-                <div className="relative sm:w-[60%] w-full">
-                  <input type="text" name="countryCode" placeholder="Dial-code " className={`common-input border-b w-full ${getErrorClass(formData.countryCode)}`} value={formData.countryCode} onChange={handleChange} />
-                  <ErrorText value={formData.countryCode} />
-                </div>
-                <div className="relative w-full sm:mt-0 mt-8">
-                  <input type="text" name="phone" placeholder="Phone number" className={`common-input border-b ${getErrorClass(formData.phone)}`} value={formData.phone} onChange={handleChange} />
+                <div className="relative w-full">
+                  <PhoneInput
+                    country={'it'}
+                    value={`${formData.countryCode}${formData.phone}`}
+                    onChange={(phone, countryData) => {
+                      setFormData({
+                        ...formData,
+                        countryCode: `+${countryData.dialCode}`,
+                        phone: phone.slice(countryData.dialCode.length),
+                      });
+                    }}
+                    inputClass={`common-input !w-full !pl-[48px] !bg-transparent py-7 !rounded-xl ${getErrorClass(formData.phone)}`}
+                    containerClass="w-full h-full"
+                    buttonClass="!border-0 !bg-transparent !pl-2"
+                    dropdownClass="!w-max !shadow-lg"
+                    placeholder="Phone number"
+                  />
                   <ErrorText value={formData.phone} />
                 </div>
               </div>
 
-              {/* Dropdown */}
+              {/* Service Dropdown */}
               <div className="relative">
-                <div className={`transition-all duration-300 rounded-lg ${isSubmitted && !formData.service ? "border border-red-500" : ""}`}>
-                  <CustomDropdown options={serviceOptions} placeholder="Select service category" onChange={(value) => setFormData({ ...formData, service: value })} />
+                <div className={`transition-all duration-300 ${isSubmitted && !formData.service ? "border border-red-500" : ""}`}>
+                  <CustomDropdown
+                    options={serviceOptions}
+                    placeholder="Select service category"
+                    onChange={(value) => setFormData({ ...formData, service: value })}
+                  />
                 </div>
                 <ErrorText value={formData.service} />
               </div>
@@ -201,12 +213,12 @@ const Contact = ({
                 <ErrorText value={formData.message} />
               </div>
 
-              {/* Design Upload (Design remains same, no red line) */}
+              {/* File Upload */}
               <div className="relative h-auto w-full lg:py-10 py-5 px-4 rounded-xl flex items-center justify-center cursor-pointer border-2 border-gray-300 hover:border-black transition-colors">
                 <div className="flex flex-col gap-y-4 items-center pointer-events-none">
                   <FileUpload />
                   <span className="text-[15px] sm:text-sm md:text-base font-normal text-black text-center">
-                    {formData.file ? formData.file.name : "Upload Your Design"}
+                    {formData.file ? formData.file.name : "Upload Your Design (Max 200MB)"}
                   </span>
                 </div>
                 <input
@@ -223,11 +235,12 @@ const Contact = ({
                   <label className={`flex items-start gap-x-3 cursor-pointer group p-1 rounded transition-colors ${isSubmitted && !formData.privacyAccepted ? "bg-red-50" : ""}`}>
                     <input type="checkbox" name="privacyAccepted" className="mt-1 w-4 h-4 accent-black" checked={formData.privacyAccepted} onChange={handleChange} />
                     <span className={`text-sm leading-snug ${isSubmitted && !formData.privacyAccepted ? "text-red-600 font-medium" : "text-black/70"}`}>
-                      *Ho letto  informativa sulla
-                      privacy e acconsento al trattamento dei dati personali ai sensi del Regolamento UE 2016/679
+                      *Ho letto informativa sulla privacy e acconsento al trattamento dei dati personali ai sensi del Regolamento UE 2016/679
                     </span>
                   </label>
-                  {isSubmitted && !formData.privacyAccepted && <span className="text-red-500 text-[10px] absolute -bottom-4 left-1">Devi accettare la privacy</span>}
+                  {isSubmitted && !formData.privacyAccepted && (
+                    <span className="text-red-500 text-[10px] absolute -bottom-4 left-1">Devi accettare la privacy</span>
+                  )}
                 </div>
 
                 <label className="flex items-start gap-x-3 cursor-pointer group p-1">

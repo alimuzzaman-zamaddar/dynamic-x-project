@@ -38,7 +38,14 @@ const Login = () => {
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.message || json.error || "Login failed");
+        let errorMsg = json.message || json.error || "Login failed";
+        if (json.data && typeof json.data === 'object') {
+          const firstKey = Object.keys(json.data)[0];
+          if (firstKey && Array.isArray(json.data[firstKey])) {
+            errorMsg = json.data[firstKey][0];
+          }
+        }
+        throw new Error(errorMsg);
       }
 
       const token = json.token || json.data?.access_token || json.data?.token;

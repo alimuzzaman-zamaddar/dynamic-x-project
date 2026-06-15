@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate, useLocation, Navigate } from "react-router";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -10,6 +11,7 @@ const VerifyOtp = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { showToast } = useToast();
+  const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
 
@@ -60,11 +62,7 @@ const VerifyOtp = () => {
       // Registration Flow
       if (type === "register") {
         const { access_token, user } = json.data;
-
-        localStorage.setItem("token", access_token);
-
-        localStorage.setItem("user", JSON.stringify(user));
-
+        login(access_token, user);
         navigate("/", { replace: true });
       }
 

@@ -54,7 +54,14 @@ const ResetPassword = () => {
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.message || json.error || "Password reset failed");
+        let errorMsg = json.message || json.error || "Password reset failed";
+        if (json.data && typeof json.data === 'object') {
+          const firstKey = Object.keys(json.data)[0];
+          if (firstKey && Array.isArray(json.data[firstKey])) {
+            errorMsg = json.data[firstKey][0];
+          }
+        }
+        throw new Error(errorMsg);
       }
 
       showToast("Password reset successfully!", "success");
